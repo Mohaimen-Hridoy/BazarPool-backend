@@ -14,12 +14,8 @@ const isRemoteDb = dbUrl && !dbUrl.includes('localhost') && !dbUrl.includes('127
 
 if (isRemoteDb) {
   console.log('🌐 Step 2: Remote Cloud Database detected. Synchronizing Prisma schema...');
-  try {
-    execSync('npx prisma db push --skip-generate --accept-data-loss', { stdio: 'inherit' });
-    console.log('✅ Database schema synchronized with cloud PostgreSQL.');
-  } catch (err) {
-    console.error('⚠️ Warning during prisma db push:', err.message);
-  }
+  execSync('npx prisma db push --skip-generate --accept-data-loss', { stdio: 'inherit' });
+  console.log('✅ Database schema synchronized with cloud PostgreSQL.');
 
   console.log('🌱 Step 3: Seeding initial demo users, hubs, and campaigns...');
   try {

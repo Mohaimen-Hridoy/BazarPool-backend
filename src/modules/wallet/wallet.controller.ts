@@ -17,35 +17,28 @@ export class WalletController {
     }
   }
 
-  static async topUp(req: Request, res: Response, next: NextFunction) {
+  static async bkashCheckout(req: Request, res: Response, next: NextFunction) {
     try {
       const userId = req.user!.id;
-      const { amount } = req.body;
-      const wallet = await WalletService.simulateTopUp(userId, Number(amount));
+      const data = await WalletService.createBkashCheckout(userId, Number(req.body.amount));
       sendResponse(res, {
         statusCode: 200,
-        message: 'Simulated wallet top-up successful.',
-        data: wallet,
+        message: 'Redirecting to secure bKash checkout.',
+        data,
       });
     } catch (error) {
       next(error);
     }
   }
 
-  static async mfsCheckout(req: Request, res: Response, next: NextFunction) {
+  static async bkashCallback(req: Request, res: Response, next: NextFunction) {
     try {
-      const userId = req.user!.id;
-      const { method, amount, trxId } = req.body;
-      const data = await WalletService.mfsCheckout(userId, {
-        method: method || 'BKASH',
-        amount: Number(amount),
-        trxId,
-      });
-      sendResponse(res, {
-        statusCode: 200,
-        message: `${method || 'MFS'} payment processed and wallet credited successfully.`,
-        data,
-      });
+      const paymentId = typeof req.query.paymentID === 'string' ? req.query.paymentID : '';
+      const status = typeof req.query.status === 'string' ? req.query.status : '';
+      const result = paymentId
+        ? await WalletService.handleBkashCallback(paymentId, status)
+        : 'failed';
+      res.redirect(303, WalletService.getBkashRedirectUrl(result));
     } catch (error) {
       next(error);
     }

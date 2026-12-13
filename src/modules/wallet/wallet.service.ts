@@ -1,4 +1,7 @@
 import { prisma } from '../../config/prisma.js';
+import { randomBytes } from 'node:crypto';
+import { BkashService, isVerifiedBkashPayment } from './bkash.service.js';
+import { config } from '../../config/index.js';
 
 export class WalletService {
   static async getWalletDetails(userId: string) {
@@ -21,108 +24,155 @@ export class WalletService {
     return wallet;
   }
 
-  static async simulateTopUp(userId: string, amount: number) {
-    if (amount <= 0) {
-      const error: any = new Error('Top-up amount must be greater than zero.');
+  static async createBkashCheckout(userId: string, rawAmount: number) {
+    if (!Number.isFinite(rawAmount) || rawAmount < 50) {
+      const error: any = new Error('Top-up amount must be at least ৳50.');
       error.statusCode = 400;
       throw error;
     }
 
-    return await prisma.$transaction(async (tx) => {
-      const wallet = await tx.walletAccount.findUnique({
-        where: { userId },
+    if (!BkashService.isConfigured()) {
+      const error: any = new Error('bKash checkout is not configured. Please contact support.');
+      error.statusCode = 503;
+      throw error;
+    }
+
+    const amount = Math.round(rawAmount * 100) / 100;
+    const wallet = await prisma.walletAccount.findUnique({ where: { userId } });
+    if (!wallet) {
+      const error: any = new Error('Wallet account not found.');
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const invoiceNumber = `BP${Date.now()}${randomBytes(2).toString('hex').toUpperCase()}`;
+    const attempt = await prisma.walletTopUp.create({
+      data: {
+        walletAccountId: wallet.id,
+        invoiceNumber,
+        amount,
+      },
+    });
+
+    try {
+      const checkout = await BkashService.createPayment({
+        amount,
+        invoiceNumber,
+        payerReference: userId.slice(0, 255),
       });
 
-      if (!wallet) {
-        const error: any = new Error('Wallet not found.');
-        error.statusCode = 404;
-        throw error;
-      }
+      await prisma.walletTopUp.update({
+        where: { id: attempt.id },
+        data: { providerPaymentId: checkout.paymentId },
+      });
 
-      const updatedWallet = await tx.walletAccount.update({
-        where: { id: wallet.id },
+      return { paymentId: checkout.paymentId, bkashURL: checkout.bkashURL };
+    } catch (error) {
+      await prisma.walletTopUp.update({
+        where: { id: attempt.id },
+        data: { status: 'FAILED' },
+      });
+      throw error;
+    }
+  }
+
+  static async handleBkashCallback(paymentId: string, status: string) {
+    const attempt = await prisma.walletTopUp.findUnique({
+      where: { providerPaymentId: paymentId },
+      include: { walletAccount: { select: { userId: true } } },
+    });
+    if (!attempt) return 'failed' as const;
+    if (attempt.status === 'COMPLETED') return 'success' as const;
+    if (attempt.status !== 'PENDING') return attempt.status.toLowerCase() as 'failed' | 'cancelled';
+
+    if (!['success', 'failure', 'cancel'].includes(status)) return 'pending' as const;
+
+    let payment;
+    if (status === 'success') {
+      try {
+        payment = await BkashService.executePayment(paymentId);
+      } catch {
+        try {
+          payment = await BkashService.queryPayment(paymentId);
+        } catch {
+          return 'pending' as const;
+        }
+      }
+    } else {
+      try {
+        payment = await BkashService.queryPayment(paymentId);
+      } catch {
+        return status === 'cancel' ? 'cancelled' as const : 'failed' as const;
+      }
+    }
+
+    if (
+      !isVerifiedBkashPayment(payment, {
+        paymentId,
+        invoiceNumber: attempt.invoiceNumber,
+        amount: attempt.amount,
+      })
+    ) {
+      if (payment.transactionStatus === 'Completed') {
+        await prisma.walletTopUp.updateMany({
+          where: { id: attempt.id, status: 'PENDING' },
+          data: { status: 'FAILED' },
+        });
+        return 'failed' as const;
+      }
+      return status === 'cancel' ? 'cancelled' as const : 'failed' as const;
+    }
+
+    const credited = await prisma.$transaction(async (tx) => {
+      const claim = await tx.walletTopUp.updateMany({
+        where: { id: attempt.id, status: 'PENDING' },
         data: {
-          availableBalance: { increment: amount },
+          status: 'COMPLETED',
+          providerTransactionId: payment.trxId,
+          completedAt: new Date(),
         },
+      });
+      if (claim.count === 0) return false;
+
+      const wallet = await tx.walletAccount.update({
+        where: { id: attempt.walletAccountId },
+        data: { availableBalance: { increment: attempt.amount } },
       });
 
       await tx.walletLedgerEntry.create({
         data: {
           walletAccountId: wallet.id,
           type: 'TOP_UP',
-          amount,
-          balanceAfter: updatedWallet.availableBalance,
-          notes: `Simulated wallet top-up of ৳${amount.toFixed(2)}`,
-        },
-      });
-
-      return updatedWallet;
-    });
-  }
-
-  static async mfsCheckout(
-    userId: string,
-    data: { method: 'BKASH' | 'NAGAD' | 'CARD'; amount: number; trxId?: string }
-  ) {
-    const { method, amount, trxId } = data;
-    if (amount <= 0) {
-      const error: any = new Error('Recharge amount must be greater than zero.');
-      error.statusCode = 400;
-      throw error;
-    }
-
-    const generatedTrxId =
-      trxId?.trim() ||
-      `${method}-${Date.now().toString(36).toUpperCase()}-${Math.random()
-        .toString(36)
-        .substring(2, 6)
-        .toUpperCase()}`;
-
-    return await prisma.$transaction(async (tx) => {
-      const wallet = await tx.walletAccount.findUnique({
-        where: { userId },
-      });
-
-      if (!wallet) {
-        const error: any = new Error('Wallet not found.');
-        error.statusCode = 404;
-        throw error;
-      }
-
-      const updatedWallet = await tx.walletAccount.update({
-        where: { id: wallet.id },
-        data: {
-          availableBalance: { increment: amount },
-        },
-      });
-
-      const ledger = await tx.walletLedgerEntry.create({
-        data: {
-          walletAccountId: wallet.id,
-          type: 'TOP_UP',
-          amount,
-          balanceAfter: updatedWallet.availableBalance,
-          notes: `${
-            method === 'BKASH' ? 'bKash Instant' : method === 'NAGAD' ? 'Nagad Direct' : 'Visa/Mastercard'
-          } Recharge (TrxID: ${generatedTrxId})`,
-          idempotencyKey: `TRX-${generatedTrxId}`,
+          amount: attempt.amount,
+          balanceAfter: wallet.availableBalance,
+          referenceId: attempt.id,
+          notes: `Verified bKash top-up (TrxID: ${payment.trxId})`,
+          idempotencyKey: `BKASH-${payment.trxId}`,
         },
       });
 
       await tx.notification.create({
         data: {
-          userId,
-          title: `${method} Top-Up Successful!`,
-          message: `৳${amount.toLocaleString()} has been added to your virtual wallet balance. TrxID: ${generatedTrxId}.`,
+          userId: attempt.walletAccount.userId,
+          title: 'bKash top-up successful',
+          message: `৳${attempt.amount.toFixed(2)} has been credited to your wallet.`,
           type: 'WALLET_TOPUP',
         },
       });
 
-      return {
-        wallet: updatedWallet,
-        trxId: generatedTrxId,
-        ledger,
-      };
+      return true;
     });
+
+    return credited ? 'success' as const : 'success' as const;
+  }
+
+  static getBkashRedirectUrl(status: string) {
+    const allowedStatus = ['success', 'failed', 'cancelled', 'pending'].includes(status)
+      ? status
+      : 'pending';
+    const url = new URL('/dashboard', config.clientUrl);
+    url.searchParams.set('tab', 'wallet');
+    url.searchParams.set('payment', allowedStatus);
+    return url.toString();
   }
 }

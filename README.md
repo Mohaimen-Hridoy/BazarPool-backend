@@ -93,6 +93,14 @@ cp .env.example .env
 ```
 Ensure your `DATABASE_URL` is set to your PostgreSQL instance (e.g. `postgresql://postgres:postgrespassword@localhost:5432/bazarpool_db?schema=public`).
 
+For wallet top-ups, request bKash merchant sandbox credentials and set `BKASH_USERNAME`,
+`BKASH_PASSWORD`, `BKASH_APP_KEY`, and `BKASH_APP_SECRET` in the backend environment.
+Set `BKASH_CALLBACK_URL` to the public backend URL ending in
+`/api/v1/wallet/bkash/callback`. `BKASH_BASE_URL` defaults to the sandbox API; use the
+production API URL supplied by bKash only with production merchant credentials. Never
+put these credentials in the frontend. New accounts start with a zero wallet balance;
+wallet funds are credited only after the backend verifies the completed bKash payment.
+
 *(Optional)* If you have Docker installed, start PostgreSQL with one command:
 ```bash
 docker compose up -d
@@ -138,7 +146,7 @@ npm run dev
 ## 📑 API Endpoint Specification
 
 ### Authentication
-- `POST /api/v1/auth/register` — Create account with initial simulated wallet balance
+- `POST /api/v1/auth/register` — Create account with an empty wallet
 - `POST /api/v1/auth/login` — Sign in and receive JWT token
 - `GET /api/v1/auth/me` — Retrieve profile & wallet status
 
@@ -150,7 +158,7 @@ npm run dev
 
 ### Virtual Wallet
 - `GET /api/v1/wallet` — View available & reserved balances and ledger history
-- `POST /api/v1/wallet/top-up` — Simulate instant wallet balance top-up
+- `POST /api/v1/wallet/bkash/checkout` — Start a bKash payment; credits only after verified callback
 
 ### Fulfillment & Verification
 - `POST /api/v1/fulfillment/:campaignId/dispatch` — Mark campaign as dispatched

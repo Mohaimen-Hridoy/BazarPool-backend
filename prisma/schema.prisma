@@ -43,6 +43,13 @@ enum LedgerEntryType {
   REFUND
 }
 
+enum WalletTopUpStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
 enum PickupTokenStatus {
   PENDING
   REDEEMED
@@ -189,8 +196,35 @@ model WalletAccount {
 
   user             User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   ledgerEntries    WalletLedgerEntry[]
+  topUps           WalletTopUp[]
 
   @@index([userId])
+}
+
+model WalletTopUp {
+  id                    String            @id @default(uuid())
+  walletAccountId       String
+  providerPaymentId     String?           @unique
+  providerTransactionId String?           @unique
+  invoiceNumber          String            @unique
+  amount                 Float
+  status                 WalletTopUpStatus @default(PENDING)
+  createdAt              DateTime          @default(now())
+  completedAt            DateTime?
+
+  walletAccount WalletAccount @relation(fields: [walletAccountId], references: [id], onDelete: Cascade)
+
+  @@index([walletAccountId, createdAt])
+  @@index([status])
+}
+
+model BkashAuthToken {
+  id               String   @id @default("BKASH")
+  accessToken      String
+  refreshToken     String
+  expiresAt        DateTime
+  refreshExpiresAt DateTime
+  updatedAt        DateTime @updatedAt
 }
 
 model WalletLedgerEntry {

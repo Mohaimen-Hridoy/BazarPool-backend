@@ -39,19 +39,8 @@ export class AuthService {
       const wallet = await tx.walletAccount.create({
         data: {
           userId: user.id,
-          availableBalance: 1000.0, // Initial bonus/simulation balance for testing
+          availableBalance: 0,
           reservedBalance: 0.0,
-        },
-      });
-
-      // Create initial top-up ledger entry for transparency
-      await tx.walletLedgerEntry.create({
-        data: {
-          walletAccountId: wallet.id,
-          type: 'TOP_UP',
-          amount: 1000.0,
-          balanceAfter: 1000.0,
-          notes: 'Initial community signup credit for simulation',
         },
       });
 
