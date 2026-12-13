@@ -310,7 +310,7 @@ async function main() {
       description: 'Export-grade polished Miniket rice directly sourced from Dinajpur auto rice mills. Moisture below 12%, double woven packaging.',
       category: 'Grains & Rice',
       unit: 'sack',
-      images: ['https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier1.id,
@@ -318,7 +318,7 @@ async function main() {
       description: 'Single-source authentic Barisal Nazirshail rice with high kernel elongation and natural fragrance.',
       category: 'Grains & Rice',
       unit: 'sack',
-      images: ['https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier1.id,
@@ -326,7 +326,7 @@ async function main() {
       description: 'Traditional aromatic Chinigura rice harvested in northern Bangladesh. Ideal for weddings, catering, and hostel banquets.',
       category: 'Grains & Rice',
       unit: 'sack',
-      images: ['https://images.unsplash.com/photo-1550989460-0adf9ea622e2?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier1.id,
@@ -334,7 +334,7 @@ async function main() {
       description: 'Economical, staple non-sticky parboiled rice for large student hostels, restaurants, and mess communities.',
       category: 'Grains & Rice',
       unit: 'sack',
-      images: ['https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier3.id,
@@ -342,7 +342,7 @@ async function main() {
       description: 'Vitamin A & D fortified refined edible soybean oil. Direct factory mill packing from City Group.',
       category: 'Edible Oils',
       unit: 'can',
-      images: ['https://images.unsplash.com/photo-1620706857370-e1b9770e8bb1?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier1.id,
@@ -350,7 +350,7 @@ async function main() {
       description: '100% natural cold-pressed mustard oil with pungent aroma directly from mill distributor at wholesale rates.',
       category: 'Edible Oils',
       unit: 'can',
-      images: ['https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier3.id,
@@ -358,7 +358,7 @@ async function main() {
       description: 'Wholesale 20-liter master corrugated box containing 4 factory-sealed 5L jars. Direct Meghna Group depot rate.',
       category: 'Edible Oils',
       unit: 'box',
-      images: ['https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier2.id,
@@ -366,7 +366,7 @@ async function main() {
       description: 'Unpolished split red lentils with rich protein content and rapid cooking time. Direct from Kushtia millers.',
       category: 'Pulses & Spices',
       unit: 'sack',
-      images: ['https://images.unsplash.com/photo-1585994192701-f1a505c817ea?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier2.id,
@@ -374,7 +374,7 @@ async function main() {
       description: 'Cleaned, bold-grain imported Masoor Dal delivered straight from Benapole land port logistics hub.',
       category: 'Pulses & Spices',
       unit: 'sack',
-      images: ['https://images.unsplash.com/photo-1585994192701-f1a505c817ea?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier2.id,
@@ -382,7 +382,7 @@ async function main() {
       description: 'Aromatic high-curcumin whole sun-dried turmeric roots and pungent red chili lot for bulk blending.',
       category: 'Pulses & Spices',
       unit: 'sack',
-      images: ['https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier1.id,
@@ -390,7 +390,7 @@ async function main() {
       description: 'Crisp, spicy deshi onions directly harvested from Faridpur farmlands with zero chemical wash.',
       category: 'Fresh Produce',
       unit: 'sack',
-      images: ['https://images.unsplash.com/photo-1518977822534-7049a61ee0c2?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier1.id,
@@ -398,7 +398,7 @@ async function main() {
       description: 'Grade A starchy table potatoes from Munshiganj cold storage. Ideal for bulk hostel kitchens.',
       category: 'Fresh Produce',
       unit: 'sack',
-      images: ['https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier1.id,
@@ -406,7 +406,7 @@ async function main() {
       description: 'Grade A antibiotic-free organic poultry farm eggs packed in heavy shockproof wholesale crates.',
       category: 'Dairy & Poultry',
       unit: 'crate',
-      images: ['https://images.unsplash.com/photo-1516448620398-c5f44bf9f441?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier3.id,
@@ -414,7 +414,7 @@ async function main() {
       description: 'Pure crystalline white cane sugar in export-grade moisture-sealed sacks. Direct refinery price.',
       category: 'Bakery & Staples',
       unit: 'sack',
-      images: ['https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier3.id,
@@ -422,7 +422,7 @@ async function main() {
       description: 'Unadulterated stone-ground whole wheat atta master bundle. Premium fiber for healthy household dining.',
       category: 'Bakery & Staples',
       unit: 'bundle',
-      images: ['https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
     {
       supplierId: supplier2.id,
@@ -430,7 +430,7 @@ async function main() {
       description: 'Imported instant whole milk powder master carton for cafeterias, residential messes, and community bakers.',
       category: 'Dairy & Poultry',
       unit: 'carton',
-      images: ['https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80'],
+      images: [],
     },
   ];
 
